@@ -449,10 +449,10 @@ kbd {
 .marca {
   flex: 1;
   padding-left: 8px;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 22px;
-  letter-spacing: -0.01em;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .lateral-acciones {
@@ -704,10 +704,10 @@ kbd {
 }
 .lista-cab h2 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2143,11 +2143,18 @@ body.ventana-rapida {
   gap: 11px;
   padding: 9px 12px;
   border-radius: 12px;
+  margin: 0 6px;
+  background: var(--bg-hover);
+  border: 1px solid var(--borde);
   cursor: pointer;
   transition: background var(--t);
 }
+.tarea-item + .tarea-item {
+  margin-top: 8px;
+}
 .tarea-item:hover {
-  background: var(--bg-hover);
+  background: color-mix(in srgb, var(--texto) 9%, transparent);
+  border-color: var(--borde-fuerte);
 }
 .tarea-item.de-actual {
   box-shadow: inset 2px 0 0 var(--acento);

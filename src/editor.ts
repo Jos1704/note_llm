@@ -1,4 +1,4 @@
-import { Decoration, EditorView, ViewPlugin, keymap, type DecorationSet, type ViewUpdate } from "@codemirror/view";
+import { Decoration, EditorView, ViewPlugin, keymap, tooltips, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { Compartment, EditorSelection, EditorState, RangeSetBuilder, type Extension } from "@codemirror/state";
 import { basicSetup } from "codemirror";
 import { indentWithTab } from "@codemirror/commands";
@@ -178,6 +178,8 @@ export function crearEditor(
     keymap.of([indentWithTab]),
     markdown({ base: markdownLanguage, codeLanguages: languages }),
     syntaxHighlighting(resaltado),
+    // Los tooltips cuelgan de <body> para que el panel inferior no recorte el menú.
+    tooltips({ parent: document.body }),
     autocompletion({ override: [slashCommands(opciones.extraSlash), wikilinkCompletion(opciones.destinos)] }),
     wikilinks(opciones.abrirEnlace),
     floatingToolbar(),
