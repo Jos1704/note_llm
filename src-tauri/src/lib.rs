@@ -198,17 +198,25 @@ async fn elegir_archivo(app: AppHandle) -> Res<Option<ArchivoExterno>> {
     };
     let ruta = archivo.into_path().map_err(|e| e.to_string())?;
     let texto = std::fs::read_to_string(&ruta).map_err(|e| format!("leyendo {}: {e}", ruta.display()))?;
-    let doc = frontmatter::parsear(&texto);
+    let nombre = ruta.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    Ok(Some(archivo_externo(ruta.display().to_string(), &nombre, &texto)))
+}
+
+/// Igual que `elegir_archivo`, para un `.md` soltado sobre la ventana: el webview solo da su contenido.
+#[tauri::command]
+fn leer_markdown_soltado(nombre: String, texto: String) -> ArchivoExterno {
+    let base = std::path::Path::new(&nombre).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    archivo_externo(nombre, &base, &texto)
+}
+
+fn archivo_externo(ruta: String, nombre: &str, texto: &str) -> ArchivoExterno {
+    let doc = frontmatter::parsear(texto);
     let titulo = doc
         .titulo
         .filter(|t| !t.trim().is_empty())
         .or_else(|| primer_titulo(&doc.cuerpo))
-        .unwrap_or_else(|| ruta.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
-    Ok(Some(ArchivoExterno {
-        ruta: ruta.display().to_string(),
-        titulo,
-        cuerpo: doc.cuerpo,
-    }))
+        .unwrap_or_else(|| nombre.to_string());
+    ArchivoExterno { ruta, titulo, cuerpo: doc.cuerpo }
 }
 
 #[tauri::command]
@@ -394,7 +402,11 @@ fn abrir_principal(app: &AppHandle) -> tauri::Result<()> {
         return w.set_focus();
     }
     let config = app.config().app.windows.iter().find(|w| w.label == "main").cloned().unwrap_or_default();
-    WebviewWindowBuilder::from_config(app, &config)?.build()?;
+    WebviewWindowBuilder::from_config(app, &config)?
+        // Soltar un archivo fuera del editor haría que el webview navegase a `file://…` y
+        // la app desaparecería (y seguiría ahí al reabrir la ventana oculta): solo se permite la propia app.
+        .on_navigation(|url| matches!(url.host_str(), Some("localhost" | "tauri.localhost")))
+        .build()?;
     Ok(())
 }
 
@@ -597,6 +609,7 @@ pub fn run() {
             borrar_etiqueta,
             elegir_disco,
             elegir_archivo,
+            leer_markdown_soltado,
             olvidar_disco,
             abrir_carpeta,
             abrir_url,

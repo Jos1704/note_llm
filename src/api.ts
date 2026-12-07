@@ -123,6 +123,8 @@ export const api = {
   elegirDisco: () => invoke<string | null>("elegir_disco"),
   olvidarDisco: () => invoke<void>("olvidar_disco"),
   elegirArchivo: () => invoke<ArchivoExterno | null>("elegir_archivo"),
+  leerMarkdownSoltado: (nombre: string, texto: string) =>
+    invoke<ArchivoExterno>("leer_markdown_soltado", { nombre, texto }),
   obtenerTituloUrl: (url: string) => invoke<string>("obtener_titulo_url", { url }),
   abrirCarpeta: (id: string | null, lugar: Lugar | null = null) =>
     invoke<void>("abrir_carpeta", { id, lugar }),

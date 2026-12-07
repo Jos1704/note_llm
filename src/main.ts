@@ -1101,7 +1101,37 @@ async function abrirArchivoExterno() {
   } catch (e) {
     return fallo(e);
   }
-  if (!archivo) return;
+  if (archivo) await mostrarArchivoExterno(archivo);
+}
+
+const esMarkdown = (f: File) => /\.(md|markdown)$/i.test(f.name);
+
+// Un `.md` soltado en cualquier parte de la ventana se abre en solo lectura, como «Abrir archivo».
+// Cualquier otro archivo soltado fuera del editor se ignora: sin esto el webview navegaría a él.
+window.addEventListener("dragover", (e) => {
+  if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+});
+// En captura, antes que el editor (que lo adjuntaría o pegaría su texto).
+window.addEventListener(
+  "drop",
+  async (e) => {
+    const md = [...(e.dataTransfer?.files ?? [])].find(esMarkdown);
+    if (!md) return;
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await mostrarArchivoExterno(await api.leerMarkdownSoltado(md.name, await md.text()));
+    } catch (err) {
+      fallo(err);
+    }
+  },
+  true,
+);
+window.addEventListener("drop", (e) => {
+  if (e.dataTransfer?.files.length) e.preventDefault();
+});
+
+async function mostrarArchivoExterno(archivo: ArchivoExterno) {
   await guardar();
   actual = null;
   lectura = archivo;
